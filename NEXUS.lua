@@ -1,109 +1,131 @@
 
 --[[
-╔══════════════════════════════════════════════════════════╗
-║                                                          ║
-║              N E X U S                                   ║
-║              UNIVERSAL SCRIPT LIBRARY                    ║
-║                                                          ║
-║              PREMIUM EDITION                             ║
-║              VERSION 1.0.0                                ║
-║                                                          ║
-╚══════════════════════════════════════════════════════════╝
+    ============================================================
+                         N E X U S
+                  SINGLE FILE HUB FRAMEWORK
+    ============================================================
 
-  SINGLE FILE GUI FRAMEWORK
-  Developer controlled game catalogue
-  Local session authentication
-  No external dependencies
-  No remote code execution
+    Version: 3.0.0
+    Type: Roblox LocalScript GUI
+    Author: NEXUS
+
+    FEATURES
+    - Access screen
+    - Main dashboard
+    - Searchable game catalogue
+    - Categories and filters
+    - Game information pages
+    - Favourites
+    - Recently viewed
+    - Script source viewer
+    - Settings page
+    - Theme selection
+    - Notifications
+    - Loading animations
+    - Draggable window
+    - Minimise / maximise / close
+    - Confirmation dialogs
+    - Responsive scrolling
+
+    Add your own game information in GAME_DATABASE.
+    Script entries are displayed as source previews.
+    This framework does not execute arbitrary loadstrings.
 ]]
 
---==========================================================
+--==============================================================
 -- 01. CONFIGURATION
---==========================================================
+--==============================================================
 
 local CONFIG = {
     Name = "NEXUS",
-    Version = "1.0.0",
-    Developer = "made by harrry144 with the help of hazza15671",
+    Version = "3.0.0",
+    AccessKey = "retardedfatfuckingnigger",
 
-    Key = "ao0ifru87ye308u4cfheeqwiufwe9du230fdi",
+    WindowWidth = 1050,
+    WindowHeight = 650,
 
-    Window = {
-        Width = 1000,
-        Height = 650,
-        MinimumWidth = 700,
-        MinimumHeight = 480
-    },
+    StartWithAccessScreen = true,
+    ShowNotifications = true,
+    Animations = true,
 
-    Theme = {
-        Background = Color3.fromRGB(12, 13, 21),
-        Sidebar = Color3.fromRGB(16, 17, 28),
-        Surface = Color3.fromRGB(23, 24, 39),
-        SurfaceLight = Color3.fromRGB(30, 31, 49),
-        Accent = Color3.fromRGB(139, 92, 246),
-        Blue = Color3.fromRGB(75, 130, 255),
-        Text = Color3.fromRGB(245, 245, 255),
-        Muted = Color3.fromRGB(145, 148, 169),
-        Success = Color3.fromRGB(70, 210, 145),
-        Error = Color3.fromRGB(245, 90, 105),
-        Border = Color3.fromRGB(52, 49, 76)
-    }
+    DefaultPage = "Dashboard",
+    DefaultTheme = "Purple"
 }
 
-local T = CONFIG.Theme
+--==============================================================
+-- 02. GAME DATABASE
+--==============================================================
 
---==========================================================
--- 02. DEVELOPER GAME CONFIGURATION
---==========================================================
-
--- Add or remove games here.
--- Loadstring is stored as text and is never executed.
-
-local GAMES = {
+local GAME_DATABASE = {
     {
         Name = "Greenville",
-        Loadstring = "loadstring(game:HttpGet("https://scriptblox.com/raw/Greenville-RP-(AUDI-+-SHELBY-RELATED-+-RACES!)-Spark-Autofarm-231713"))()"
+        Category = "Roleplay",
+        Description = "Greenville game script entry.",
+        Creator = "Unknown",
+        Version = "1.0",
+        Status = "Available",
+        Featured = true,
+        Source = [[
+loadstring(game:HttpGet("https://scriptblox.com/raw/Greenville-RP-(AUDI-+-SHELBY-RELATED-+-RACES!)-Spark-Autofarm-231713"))()
+]]
     },
 
     {
-        Name = "Grow a garden",
-        Loadstring = "loadstring(game:HttpGet("https://raw.githubusercontent.com/Wonik99/library-hub/refs/heads/main/growagarden2"))()"
+        Name = "Brookhaven",
+        Category = "Roleplay",
+        Description = "Brookhaven game script entry.",
+        Creator = "Unknown",
+        Version = "1.0",
+        Status = "Available",
+        Featured = false,
+        Source = [[
+-- ADD YOUR BROOKHAVEN SCRIPT HERE
+]]
     },
 
     {
-        Name = "Da Hood",
-        Loadstring = "YOUR DA HOOD LOADSTRING HERE"
+        Name = "Bloxburg",
+        Category = "Simulation",
+        Description = "Bloxburg game script entry.",
+        Creator = "Unknown",
+        Version = "1.0",
+        Status = "Available",
+        Featured = false,
+        Source = [[
+-- ADD YOUR BLOXBURG SCRIPT HERE
+]]
     },
 
     {
-        Name = "Adopt Me",
-        Loadstring = "YOUR ADOPT ME LOADSTRING HERE"
+        Name = "Driving Empire",
+        Category = "Racing",
+        Description = "Driving Empire game script entry.",
+        Creator = "Unknown",
+        Version = "1.0",
+        Status = "Available",
+        Featured = false,
+        Source = [[
+-- ADD YOUR DRIVING EMPIRE SCRIPT HERE
+]]
     },
 
     {
-        Name = "Arsenal",
-        Loadstring = "YOUR ARSENAL LOADSTRING HERE"
-    },
-
-    {
-        Name = "Murder Mystery 2",
-        Loadstring = "YOUR MM2 LOADSTRING HERE"
-    },
-
-    {
-        Name = "Tower of Hell",
-        Loadstring = "YOUR TOWER OF HELL LOADSTRING HERE"
-    },
-
-    {
-        Name = "Blade Ball",
-        Loadstring = "YOUR BLADE BALL LOADSTRING HERE"
+        Name = "Emergency Response",
+        Category = "Roleplay",
+        Description = "Emergency Response game script entry.",
+        Creator = "Unknown",
+        Version = "1.0",
+        Status = "Available",
+        Featured = false,
+        Source = [[
+-- ADD YOUR EMERGENCY RESPONSE SCRIPT HERE
+]]
     }
 }
 
---==========================================================
+--==============================================================
 -- 03. SERVICES
---==========================================================
+--==============================================================
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -113,39 +135,91 @@ local RunService = game:GetService("RunService")
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
---==========================================================
--- 04. CLEANUP
---==========================================================
-
-local Existing = PlayerGui:FindFirstChild("NEXUS")
-
-if Existing then
-    Existing:Destroy()
-end
-
---==========================================================
--- 05. STATE
---==========================================================
+--==============================================================
+-- 04. STATE
+--==============================================================
 
 local State = {
     Authenticated = false,
     CurrentPage = "Dashboard",
     SelectedGame = nil,
-    Search = "",
-    Category = "All",
-    FavouriteGames = {},
-    Notifications = true,
-    Animations = true,
-    CompactCards = false,
-    Minimized = false
+    SearchQuery = "",
+    SelectedCategory = "All",
+    Favourites = {},
+    Recent = {},
+    Notifications = {},
+    Minimized = false,
+    Maximized = false,
+    CurrentTheme = CONFIG.DefaultTheme,
+    SidebarCollapsed = false
 }
 
---==========================================================
--- 06. UTILITY FUNCTIONS
---==========================================================
+--==============================================================
+-- 05. THEMES
+--==============================================================
 
-local function Create(class, properties, parent)
-    local object = Instance.new(class)
+local THEMES = {
+    Purple = {
+        Background = Color3.fromRGB(12, 13, 21),
+        Sidebar = Color3.fromRGB(17, 18, 29),
+        Panel = Color3.fromRGB(22, 24, 38),
+        Card = Color3.fromRGB(28, 30, 46),
+        Hover = Color3.fromRGB(38, 40, 59),
+        Accent = Color3.fromRGB(145, 95, 255),
+        Accent2 = Color3.fromRGB(82, 140, 255),
+        Text = Color3.fromRGB(245, 245, 255),
+        Muted = Color3.fromRGB(145, 148, 170),
+        Success = Color3.fromRGB(80, 210, 145),
+        Danger = Color3.fromRGB(245, 85, 105)
+    },
+
+    Blue = {
+        Background = Color3.fromRGB(11, 15, 23),
+        Sidebar = Color3.fromRGB(15, 21, 32),
+        Panel = Color3.fromRGB(20, 28, 42),
+        Card = Color3.fromRGB(25, 36, 52),
+        Hover = Color3.fromRGB(35, 49, 68),
+        Accent = Color3.fromRGB(65, 150, 255),
+        Accent2 = Color3.fromRGB(65, 210, 255),
+        Text = Color3.fromRGB(245, 249, 255),
+        Muted = Color3.fromRGB(145, 160, 180),
+        Success = Color3.fromRGB(80, 210, 145),
+        Danger = Color3.fromRGB(245, 85, 105)
+    },
+
+    Red = {
+        Background = Color3.fromRGB(19, 12, 16),
+        Sidebar = Color3.fromRGB(27, 16, 21),
+        Panel = Color3.fromRGB(36, 21, 28),
+        Card = Color3.fromRGB(46, 27, 34),
+        Hover = Color3.fromRGB(60, 35, 43),
+        Accent = Color3.fromRGB(245, 75, 105),
+        Accent2 = Color3.fromRGB(255, 135, 100),
+        Text = Color3.fromRGB(255, 245, 247),
+        Muted = Color3.fromRGB(175, 145, 155),
+        Success = Color3.fromRGB(80, 210, 145),
+        Danger = Color3.fromRGB(255, 95, 110)
+    }
+}
+
+local Theme = THEMES[State.CurrentTheme]
+
+--==============================================================
+-- 06. CLEANUP
+--==============================================================
+
+local OldGui = PlayerGui:FindFirstChild("NEXUS_V3")
+
+if OldGui then
+    OldGui:Destroy()
+end
+
+--==============================================================
+-- 07. UTILITY FUNCTIONS
+--==============================================================
+
+local function Create(className, properties, parent)
+    local object = Instance.new(className)
 
     for property, value in pairs(properties or {}) do
         object[property] = value
@@ -155,31 +229,22 @@ local function Create(class, properties, parent)
     return object
 end
 
-local function Corner(object, radius)
-    return Create("UICorner", {
+local function Round(parent, radius)
+    Create("UICorner", {
         CornerRadius = UDim.new(0, radius or 10)
-    }, object)
+    }, parent)
 end
 
-local function Outline(object, color, transparency)
-    return Create("UIStroke", {
-        Color = color or T.Border,
-        Thickness = 1,
-        Transparency = transparency or 0
-    }, object)
-end
-
-local function Padding(object, left, right, top, bottom)
-    return Create("UIPadding", {
-        PaddingLeft = UDim.new(0, left or 0),
-        PaddingRight = UDim.new(0, right or 0),
-        PaddingTop = UDim.new(0, top or 0),
-        PaddingBottom = UDim.new(0, bottom or 0)
-    }, object)
+local function Outline(parent, color, transparency)
+    Create("UIStroke", {
+        Color = color or Theme.Accent,
+        Transparency = transparency or 0.65,
+        Thickness = 1
+    }, parent)
 end
 
 local function Animate(object, properties, duration)
-    if not State.Animations then
+    if not CONFIG.Animations then
         for property, value in pairs(properties) do
             object[property] = value
         end
@@ -200,1695 +265,1313 @@ local function Animate(object, properties, duration)
     return tween
 end
 
-local function Label(parent, text, size, position, font, color)
+local function Label(parent, text, size, position, fontSize, color)
     return Create("TextLabel", {
         Size = size,
         Position = position,
         BackgroundTransparency = 1,
         Text = text,
-        TextColor3 = color or T.Text,
-        TextSize = 13,
-        Font = font or Enum.Font.Gotham,
+        TextColor3 = color or Theme.Text,
+        TextSize = fontSize or 13,
+        Font = Enum.Font.Gotham,
         TextXAlignment = Enum.TextXAlignment.Left,
-        TextYAlignment = Enum.TextYAlignment.Center
+        TextYAlignment = Enum.TextYAlignment.Center,
+        TextWrapped = true
     }, parent)
 end
 
-local function Button(parent, text, size, position, background)
+local function Button(parent, text, size, position, accent)
     local button = Create("TextButton", {
         Size = size,
         Position = position,
-        BackgroundColor3 = background or T.SurfaceLight,
+        BackgroundColor3 = accent and Theme.Accent or Theme.Card,
         Text = text,
-        TextColor3 = T.Text,
+        TextColor3 = Theme.Text,
         TextSize = 12,
-        Font = Enum.Font.GothamBold,
-        AutoButtonColor = false,
-        BorderSizePixel = 0
+        Font = Enum.Font.GothamSemibold,
+        BorderSizePixel = 0,
+        AutoButtonColor = false
     }, parent)
 
-    Corner(button, 9)
+    Round(button, 9)
 
     button.MouseEnter:Connect(function()
         Animate(button, {
-            BackgroundColor3 = T.Accent
-        })
+            BackgroundColor3 = accent and Theme.Accent2 or Theme.Hover
+        }, 0.12)
     end)
 
     button.MouseLeave:Connect(function()
         Animate(button, {
-            BackgroundColor3 = background or T.SurfaceLight
-        })
+            BackgroundColor3 = accent and Theme.Accent or Theme.Card
+        }, 0.12)
     end)
 
     return button
 end
 
---==========================================================
--- 07. MAIN SCREEN GUI
---==========================================================
+local function ClearContainer(container)
+    for _, child in ipairs(container:GetChildren()) do
+        if not child:IsA("UIListLayout")
+        and not child:IsA("UIGridLayout")
+        and not child:IsA("UIPadding") then
+            child:Destroy()
+        end
+    end
+end
 
-local GUI = Create("ScreenGui", {
-    Name = "NEXUS",
+local function CountGames()
+    return #GAME_DATABASE
+end
+
+local function CountFavourites()
+    local count = 0
+
+    for _ in pairs(State.Favourites) do
+        count += 1
+    end
+
+    return count
+end
+
+local function IsFavourite(name)
+    return State.Favourites[name] == true
+end
+
+--==============================================================
+-- 08. MAIN GUI
+--==============================================================
+
+local ScreenGui = Create("ScreenGui", {
+    Name = "NEXUS_V3",
     ResetOnSpawn = false,
     IgnoreGuiInset = true,
-    DisplayOrder = 999,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 }, PlayerGui)
 
 local Main = Create("Frame", {
     Name = "Main",
-    Size = UDim2.new(0, CONFIG.Window.Width, 0, CONFIG.Window.Height),
-    Position = UDim2.new(0.5, -CONFIG.Window.Width / 2,
-                         0.5, -CONFIG.Window.Height / 2),
-    BackgroundColor3 = T.Background,
+    Size = UDim2.fromOffset(
+        CONFIG.WindowWidth,
+        CONFIG.WindowHeight
+    ),
+    Position = UDim2.new(0.5, -CONFIG.WindowWidth / 2,
+                         0.5, -CONFIG.WindowHeight / 2),
+    BackgroundColor3 = Theme.Background,
     BorderSizePixel = 0,
     ClipsDescendants = true
-}, GUI)
+}, ScreenGui)
 
-Corner(Main, 17)
-Outline(Main, T.Border, 0.2)
+Round(Main, 15)
+Outline(Main, Theme.Accent, 0.35)
 
--- Responsive scaling
+--==============================================================
+-- 09. TOP BAR
+--==============================================================
 
-local Camera = workspace.CurrentCamera
-
-local function UpdateScale()
-    if not Camera then return end
-
-    local viewport = Camera.ViewportSize
-
-    local scale = math.min(
-        viewport.X / 1050,
-        viewport.Y / 700,
-        1
-    )
-
-    Main.Size = UDim2.fromOffset(
-        CONFIG.Window.Width,
-        CONFIG.Window.Height
-    )
-
-    local uiScale = Main:FindFirstChildOfClass("UIScale")
-
-    if not uiScale then
-        uiScale = Create("UIScale", {
-            Scale = scale
-        }, Main)
-    else
-        uiScale.Scale = scale
-    end
-
-    Main.Position = UDim2.new(0.5, 0, 0.5, 0)
-end
-
-UpdateScale()
-
-if Camera then
-    Camera:GetPropertyChangedSignal("ViewportSize"):Connect(UpdateScale)
-end
-
---==========================================================
--- 08. BACKGROUND DESIGN
---==========================================================
-
-local BackgroundGlow = Create("Frame", {
-    Size = UDim2.new(0, 450, 0, 450),
-    Position = UDim2.new(1, -350, 0, -250),
-    BackgroundColor3 = T.Accent,
-    BackgroundTransparency = 0.94,
+local Topbar = Create("Frame", {
+    Size = UDim2.new(1, 0, 0, 55),
+    BackgroundColor3 = Theme.Panel,
     BorderSizePixel = 0
 }, Main)
 
-Corner(BackgroundGlow, 250)
-
-Create("UIGradient", {
-    Rotation = 45,
-    Transparency = NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 0.2),
-        NumberSequenceKeypoint.new(1, 1)
-    })
-}, BackgroundGlow)
-
---==========================================================
--- 09. NOTIFICATION SYSTEM
---==========================================================
-
-local ToastHolder = Create("Frame", {
-    Size = UDim2.new(0, 300, 1, -30),
-    Position = UDim2.new(1, -315, 0, 15),
-    BackgroundTransparency = 1,
-    ZIndex = 100
-}, GUI)
-
-Create("UIListLayout", {
-    Padding = UDim.new(0, 9),
-    SortOrder = Enum.SortOrder.LayoutOrder,
-    HorizontalAlignment = Enum.HorizontalAlignment.Right
-}, ToastHolder)
-
-local function Notify(title, message, notificationType)
-    if not State.Notifications then return end
-
-    local color = T.Accent
-
-    if notificationType == "Success" then
-        color = T.Success
-    elseif notificationType == "Error" then
-        color = T.Error
-    elseif notificationType == "Info" then
-        color = T.Blue
-    end
-
-    local toast = Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 76),
-        BackgroundColor3 = T.Surface,
-        BackgroundTransparency = 0.05,
-        BorderSizePixel = 0,
-        ZIndex = 101
-    }, ToastHolder)
-
-    Corner(toast, 11)
-    Outline(toast, color, 0.35)
-
-    Create("Frame", {
-        Size = UDim2.new(0, 3, 1, -20),
-        Position = UDim2.new(0, 0, 0, 10),
-        BackgroundColor3 = color,
-        BorderSizePixel = 0,
-        ZIndex = 102
-    }, toast)
-
-    Label(
-        toast,
-        title,
-        UDim2.new(1, -30, 0, 24),
-        UDim2.fromOffset(15, 10),
-        Enum.Font.GothamBold
-    ).ZIndex = 102
-
-    local description = Label(
-        toast,
-        message,
-        UDim2.new(1, -30, 0, 30),
-        UDim2.fromOffset(15, 36),
-        Enum.Font.Gotham,
-        T.Muted
-    )
-
-    description.TextSize = 11
-    description.TextWrapped = true
-    description.ZIndex = 102
-
-    toast.Position = UDim2.new(1, 40, 0, 0)
-
-    Animate(toast, {
-        Position = UDim2.new(0, 0, 0, 0)
-    }, 0.3)
-
-    task.delay(3.5, function()
-        if toast.Parent then
-            Animate(toast, {
-                Position = UDim2.new(1, 40, 0, 0),
-                BackgroundTransparency = 1
-            }, 0.25)
-
-            task.wait(0.3)
-
-            if toast.Parent then
-                toast:Destroy()
-            end
-        end
-    end)
-end
-
---==========================================================
--- 10. TOP BAR
---==========================================================
-
-local TopBar = Create("Frame", {
-    Size = UDim2.new(1, 0, 0, 58),
-    BackgroundColor3 = T.Sidebar,
-    BorderSizePixel = 0,
-    ZIndex = 3
-}, Main)
-
-Create("Frame", {
-    Size = UDim2.new(1, 0, 0, 1),
-    Position = UDim2.new(0, 0, 1, -1),
-    BackgroundColor3 = T.Border,
-    BackgroundTransparency = 0.5,
-    BorderSizePixel = 0
-}, TopBar)
-
-local Logo = Label(
-    TopBar,
+Label(
+    Topbar,
     "N E X U S",
-    UDim2.new(0, 180, 1, 0),
-    UDim2.fromOffset(22, 0),
-    Enum.Font.GothamBlack,
-    T.Text
+    UDim2.fromOffset(180, 40),
+    UDim2.fromOffset(20, 7),
+    22,
+    Theme.Accent
 )
 
-Logo.TextSize = 21
-
-local Version = Label(
-    TopBar,
-    "PREMIUM  /  " .. CONFIG.Version,
-    UDim2.new(0, 170, 1, 0),
-    UDim2.new(1, -260, 0, 0),
-    Enum.Font.GothamBold,
-    T.Accent
+Label(
+    Topbar,
+    "HUB FRAMEWORK",
+    UDim2.fromOffset(160, 20),
+    UDim2.fromOffset(190, 18),
+    9,
+    Theme.Muted
 )
 
-Version.TextSize = 10
-Version.TextXAlignment = Enum.TextXAlignment.Right
+local VersionLabel = Label(
+    Topbar,
+    "V" .. CONFIG.Version,
+    UDim2.fromOffset(100, 25),
+    UDim2.new(1, -205, 0, 15),
+    10,
+    Theme.Muted
+)
 
-local Minimize = Button(
-    TopBar,
+local MinimizeButton = Button(
+    Topbar,
     "—",
-    UDim2.fromOffset(32, 32),
-    UDim2.new(1, -75, 0.5, -16),
-    T.Surface
+    UDim2.fromOffset(32, 30),
+    UDim2.new(1, -112, 0, 12)
 )
 
-local Close = Button(
-    TopBar,
+local MaximizeButton = Button(
+    Topbar,
+    "□",
+    UDim2.fromOffset(32, 30),
+    UDim2.new(1, -72, 0, 12)
+)
+
+local CloseButton = Button(
+    Topbar,
     "×",
-    UDim2.fromOffset(32, 32),
-    UDim2.new(1, -38, 0.5, -16),
-    T.Surface
+    UDim2.fromOffset(32, 30),
+    UDim2.new(1, -32, 0, 12)
 )
 
-Close.TextSize = 20
+--==============================================================
+-- 10. DRAGGING
+--==============================================================
 
---==========================================================
--- 11. DRAGGING
---==========================================================
+local Dragging = false
+local DragStart = nil
+local StartPosition = nil
 
-local dragging = false
-local dragStart
-local startPosition
-
-TopBar.InputBegan:Connect(function(input)
+Topbar.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = true
-        dragStart = input.Position
-        startPosition = Main.Position
+        Dragging = true
+        DragStart = input.Position
+        StartPosition = Main.Position
     end
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
-        local delta = input.Position - dragStart
+    if Dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - DragStart
 
         Main.Position = UDim2.new(
-            startPosition.X.Scale,
-            startPosition.X.Offset + delta.X,
-            startPosition.Y.Scale,
-            startPosition.Y.Offset + delta.Y
+            StartPosition.X.Scale,
+            StartPosition.X.Offset + delta.X,
+            StartPosition.Y.Scale,
+            StartPosition.Y.Offset + delta.Y
         )
     end
 end)
 
 UserInputService.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        dragging = false
+        Dragging = false
     end
 end)
 
-Close.MouseButton1Click:Connect(function()
-    GUI:Destroy()
-end)
+--==============================================================
+-- 11. WINDOW CONTROLS
+--==============================================================
 
-Minimize.MouseButton1Click:Connect(function()
+local NormalSize = Main.Size
+
+MinimizeButton.MouseButton1Click:Connect(function()
     State.Minimized = not State.Minimized
 
-    Main.Size = State.Minimized
-        and UDim2.fromOffset(1000, 58)
-        or UDim2.fromOffset(1000, 650)
-
-    UpdateScale()
+    if State.Minimized then
+        Animate(Main, {
+            Size = UDim2.new(0, CONFIG.WindowWidth, 0, 55)
+        }, 0.2)
+    else
+        Animate(Main, {
+            Size = NormalSize
+        }, 0.2)
+    end
 end)
 
---==========================================================
--- 12. CONTENT CONTAINER
---==========================================================
+MaximizeButton.MouseButton1Click:Connect(function()
+    State.Maximized = not State.Maximized
 
-local Content = Create("Frame", {
-    Size = UDim2.new(1, 0, 1, -58),
-    Position = UDim2.new(0, 0, 0, 58),
+    if State.Maximized then
+        Animate(Main, {
+            Size = UDim2.new(0.95, 0, 0.92, 0),
+            Position = UDim2.new(0.025, 0, 0.04, 0)
+        }, 0.25)
+    else
+        Animate(Main, {
+            Size = NormalSize,
+            Position = UDim2.new(0.5, -CONFIG.WindowWidth / 2,
+                                 0.5, -CONFIG.WindowHeight / 2)
+        }, 0.25)
+    end
+end)
+
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+--==============================================================
+-- 12. NOTIFICATION SYSTEM
+--==============================================================
+
+local NotificationHolder = Create("Frame", {
+    Size = UDim2.fromOffset(310, 300),
+    Position = UDim2.new(1, -325, 1, -315),
     BackgroundTransparency = 1
-}, Main)
+}, ScreenGui)
 
---==========================================================
+local NotificationLayout = Create("UIListLayout", {
+    Padding = UDim.new(0, 8),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+    VerticalAlignment = Enum.VerticalAlignment.Bottom
+}, NotificationHolder)
+
+local function Notify(title, message, notificationType)
+    if not CONFIG.ShowNotifications then
+        return
+    end
+
+    local color = Theme.Accent
+
+    if notificationType == "Success" then
+        color = Theme.Success
+    elseif notificationType == "Error" then
+        color = Theme.Danger
+    end
+
+    local notification = Create("Frame", {
+        Size = UDim2.new(1, 0, 0, 75),
+        BackgroundColor3 = Theme.Panel,
+        BorderSizePixel = 0
+    }, NotificationHolder)
+
+    Round(notification, 10)
+    Outline(notification, color, 0.35)
+
+    Label(
+        notification,
+        title,
+        UDim2.new(1, -20, 0, 25),
+        UDim2.fromOffset(12, 8),
+        13,
+        color
+    )
+
+    Label(
+        notification,
+        message,
+        UDim2.new(1, -20, 0, 30),
+        UDim2.fromOffset(12, 35),
+        10,
+        Theme.Muted
+    )
+
+    notification.BackgroundTransparency = 1
+
+    Animate(notification, {
+        BackgroundTransparency = 0
+    }, 0.2)
+
+    task.delay(3, function()
+        if notification.Parent then
+            Animate(notification, {
+                BackgroundTransparency = 1
+            }, 0.2)
+
+            task.wait(0.25)
+            notification:Destroy()
+        end
+    end)
+end
+
+--==============================================================
 -- 13. SIDEBAR
---==========================================================
+--==============================================================
 
 local Sidebar = Create("Frame", {
-    Size = UDim2.new(0, 205, 1, 0),
-    BackgroundColor3 = T.Sidebar,
+    Size = UDim2.new(0, 205, 1, -55),
+    Position = UDim2.fromOffset(0, 55),
+    BackgroundColor3 = Theme.Sidebar,
     BorderSizePixel = 0
-}, Content)
+}, Main)
 
-Create("Frame", {
-    Size = UDim2.new(0, 1, 1, 0),
-    Position = UDim2.new(1, -1, 0, 0),
-    BackgroundColor3 = T.Border,
-    BackgroundTransparency = 0.5,
-    BorderSizePixel = 0
-}, Sidebar)
-
-Label(
+local SidebarTitle = Label(
     Sidebar,
     "WORKSPACE",
-    UDim2.new(1, -30, 0, 25),
+    UDim2.new(1, -25, 0, 25),
     UDim2.fromOffset(18, 18),
-    Enum.Font.GothamBold,
-    T.Muted
-).TextSize = 10
+    9,
+    Theme.Muted
+)
 
 local SidebarButtons = {}
 
-local function SidebarItem(name, symbol, position)
-    local button = Create("TextButton", {
-        Size = UDim2.new(1, -24, 0, 43),
-        Position = UDim2.fromOffset(12, position),
-        BackgroundColor3 = T.Surface,
-        BackgroundTransparency = 1,
-        Text = "",
-        AutoButtonColor = false,
-        BorderSizePixel = 0
-    }, Sidebar)
+local Navigation = {
+    {"Dashboard", "⌂"},
+    {"Game Library", "▦"},
+    {"Favourites", "☆"},
+    {"Recently Viewed", "◷"},
+    {"Settings", "⚙"},
+    {"About", "ⓘ"}
+}
 
-    Corner(button, 9)
-
-    local icon = Label(
-        button,
-        symbol,
-        UDim2.fromOffset(32, 43),
-        UDim2.fromOffset(8, 0),
-        Enum.Font.GothamBold,
-        T.Muted
+local function NavigationButton(name, symbol, index)
+    local button = Button(
+        Sidebar,
+        symbol .. "    " .. name,
+        UDim2.new(1, -24, 0, 42),
+        UDim2.fromOffset(12, 55 + (index - 1) * 49)
     )
 
-    icon.TextSize = 17
-    icon.TextXAlignment = Enum.TextXAlignment.Center
+    button.TextXAlignment = Enum.TextXAlignment.Left
 
-    local text = Label(
-        button,
-        name,
-        UDim2.new(1, -52, 1, 0),
-        UDim2.fromOffset(45, 0),
-        Enum.Font.GothamSemibold,
-        T.Muted
-    )
+    Create("UIPadding", {
+        PaddingLeft = UDim.new(0, 12)
+    }, button)
 
-    text.TextSize = 12
-
-    SidebarButtons[name] = {
-        Button = button,
-        Icon = icon,
-        Text = text
-    }
-
-    button.MouseEnter:Connect(function()
-        if State.CurrentPage ~= name then
-            Animate(button, {
-                BackgroundTransparency = 0.35
-            })
-        end
-    end)
-
-    button.MouseLeave:Connect(function()
-        if State.CurrentPage ~= name then
-            Animate(button, {
-                BackgroundTransparency = 1
-            })
-        end
-    end)
+    SidebarButtons[name] = button
 
     return button
 end
 
-local DashboardButton = SidebarItem("Dashboard", "⌂", 62)
-local LibraryButton = SidebarItem("Library", "▦", 112)
-local FavouritesButton = SidebarItem("Favourites", "☆", 162)
-local SettingsButton = SidebarItem("Settings", "⚙", 212)
+for index, item in ipairs(Navigation) do
+    NavigationButton(item[1], item[2], index)
+end
 
-Label(
+local SidebarFooter = Label(
     Sidebar,
-    "INFORMATION",
-    UDim2.new(1, -30, 0, 25),
-    UDim2.fromOffset(18, 290),
-    Enum.Font.GothamBold,
-    T.Muted
-).TextSize = 10
-
-local AboutButton = SidebarItem("About NEXUS", "ⓘ", 322)
-
--- Sidebar footer
-
-local Footer = Create("Frame", {
-    Size = UDim2.new(1, -24, 0, 65),
-    Position = UDim2.new(0, 12, 1, -82),
-    BackgroundColor3 = T.Surface,
-    BorderSizePixel = 0
-}, Sidebar)
-
-Corner(Footer, 10)
-
-Create("Frame", {
-    Size = UDim2.fromOffset(34, 34),
-    Position = UDim2.fromOffset(10, 15),
-    BackgroundColor3 = T.Accent,
-    BorderSizePixel = 0
-}, Footer)
-
-Corner(Footer:FindFirstChildOfClass("Frame"), 9)
-
-Label(
-    Footer,
-    "N",
-    UDim2.fromOffset(34, 34),
-    UDim2.fromOffset(10, 15),
-    Enum.Font.GothamBlack,
-    Color3.new(1, 1, 1)
-).TextXAlignment = Enum.TextXAlignment.Center
-
-local FooterTitle = Label(
-    Footer,
-    "NEXUS USER",
-    UDim2.new(1, -60, 0, 22),
-    UDim2.fromOffset(52, 11),
-    Enum.Font.GothamBold
+    "NEXUS HUB  •  " .. CONFIG.Version,
+    UDim2.new(1, -20, 0, 30),
+    UDim2.fromOffset(12, 555),
+    8,
+    Theme.Muted
 )
 
-FooterTitle.TextSize = 10
+--==============================================================
+-- 14. CONTENT AREA
+--==============================================================
 
-local FooterSubtitle = Label(
-    Footer,
-    "Session active",
-    UDim2.new(1, -60, 0, 20),
-    UDim2.fromOffset(52, 32),
-    Enum.Font.Gotham,
-    T.Success
-)
-
-FooterSubtitle.TextSize = 9
-
---==========================================================
--- 14. PAGE CONTAINER
---==========================================================
-
-local Pages = Create("Frame", {
-    Size = UDim2.new(1, -225, 1, -30),
-    Position = UDim2.fromOffset(215, 15),
+local Content = Create("Frame", {
+    Size = UDim2.new(1, -225, 1, -75),
+    Position = UDim2.fromOffset(215, 65),
     BackgroundTransparency = 1,
     ClipsDescendants = true
-}, Content)
+}, Main)
 
-local function NewPage(name)
-    local page = Create("ScrollingFrame", {
+local Pages = {}
+
+local function CreatePage(name)
+    local page = Create("Frame", {
         Name = name,
-        Size = UDim2.new(1, 0, 1, 0),
+        Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 3,
-        ScrollBarImageColor3 = T.Accent,
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
         Visible = false
-    }, Pages)
+    }, Content)
 
-    Padding(page, 5, 8, 5, 15)
-
+    Pages[name] = page
     return page
 end
 
-local DashboardPage = NewPage("Dashboard")
-local LibraryPage = NewPage("Library")
-local FavouritePage = NewPage("Favourites")
-local SettingsPage = NewPage("Settings")
-local AboutPage = NewPage("About")
+local DashboardPage = CreatePage("Dashboard")
+local LibraryPage = CreatePage("Game Library")
+local FavouritesPage = CreatePage("Favourites")
+local RecentPage = CreatePage("Recently Viewed")
+local SettingsPage = CreatePage("Settings")
+local AboutPage = CreatePage("About")
+local DetailPage = CreatePage("Details")
 
---==========================================================
+--==============================================================
 -- 15. PAGE NAVIGATION
---==========================================================
+--==============================================================
 
 local function Navigate(name)
+    for pageName, page in pairs(Pages) do
+        page.Visible = pageName == name
+    end
+
     State.CurrentPage = name
-    State.SelectedGame = nil
 
-    for _, page in ipairs(Pages:GetChildren()) do
-        if page:IsA("ScrollingFrame") then
-            page.Visible = page.Name == name
-        end
-    end
-
-    for buttonName, data in pairs(SidebarButtons) do
-        local selected = buttonName == name
-
-        Animate(data.Button, {
-            BackgroundColor3 = selected and T.Accent or T.Surface,
-            BackgroundTransparency = selected and 0.05 or 1
-        })
-
-        data.Text.TextColor3 = selected and T.Text or T.Muted
-        data.Icon.TextColor3 = selected and T.Text or T.Muted
+    for buttonName, button in pairs(SidebarButtons) do
+        button.BackgroundColor3 =
+            buttonName == name and Theme.Accent or Theme.Card
     end
 end
 
---==========================================================
--- 16. PAGE HEADER HELPER
---==========================================================
-
-local function PageHeader(parent, title, subtitle)
-    Label(
-        parent,
-        title,
-        UDim2.new(1, -10, 0, 40),
-        UDim2.fromOffset(0, 0),
-        Enum.Font.GothamBold
-    ).TextSize = 25
-
-    local sub = Label(
-        parent,
-        subtitle,
-        UDim2.new(1, -10, 0, 25),
-        UDim2.fromOffset(0, 39),
-        Enum.Font.Gotham,
-        T.Muted
-    )
-
-    sub.TextSize = 12
+for name, button in pairs(SidebarButtons) do
+    button.MouseButton1Click:Connect(function()
+        Navigate(name)
+    end)
 end
 
---==========================================================
--- 17. STAT CARD HELPER
---==========================================================
+--==============================================================
+-- 16. DASHBOARD PAGE
+--==============================================================
 
-local function StatCard(parent, title, value, symbol, position)
+Label(
+    DashboardPage,
+    "Welcome back.",
+    UDim2.new(1, -20, 0, 45),
+    UDim2.fromOffset(10, 5),
+    26
+)
+
+Label(
+    DashboardPage,
+    "Your NEXUS workspace is ready.",
+    UDim2.new(1, -20, 0, 25),
+    UDim2.fromOffset(10, 45),
+    11,
+    Theme.Muted
+)
+
+local StatsHolder = Create("Frame", {
+    Size = UDim2.new(1, -20, 0, 105),
+    Position = UDim2.fromOffset(10, 90),
+    BackgroundTransparency = 1
+}, DashboardPage)
+
+local StatsGrid = Create("UIGridLayout", {
+    CellSize = UDim2.new(0.32, -5, 1, 0),
+    CellPadding = UDim2.fromOffset(10, 0)
+}, StatsHolder)
+
+local StatValues = {}
+
+local function CreateStat(title, value, index)
     local card = Create("Frame", {
-        Size = UDim2.new(0.24, -5, 0, 105),
-        Position = position,
-        BackgroundColor3 = T.Surface,
+        BackgroundColor3 = Theme.Panel,
         BorderSizePixel = 0
-    }, parent)
+    }, StatsHolder)
 
-    Corner(card, 12)
-    Outline(card, T.Border, 0.45)
+    Round(card, 10)
+    Outline(card, Theme.Accent, 0.8)
 
     Label(
         card,
-        symbol,
-        UDim2.fromOffset(35, 35),
-        UDim2.fromOffset(14, 12),
-        Enum.Font.GothamBold,
-        T.Accent
-    ).TextSize = 20
-
-    local titleLabel = Label(
-        card,
         title,
-        UDim2.new(1, -20, 0, 22),
-        UDim2.fromOffset(14, 52),
-        Enum.Font.Gotham,
-        T.Muted
+        UDim2.new(1, -20, 0, 25),
+        UDim2.fromOffset(12, 12),
+        10,
+        Theme.Muted
     )
-
-    titleLabel.TextSize = 10
 
     local valueLabel = Label(
         card,
         tostring(value),
-        UDim2.new(1, -20, 0, 28),
-        UDim2.fromOffset(14, 72),
-        Enum.Font.GothamBold
+        UDim2.new(1, -20, 0, 40),
+        UDim2.fromOffset(12, 43),
+        24,
+        Theme.Text
     )
 
-    valueLabel.TextSize = 17
-
-    return valueLabel
+    StatValues[title] = valueLabel
 end
 
---==========================================================
--- 18. DASHBOARD PAGE
---==========================================================
+CreateStat("GAMES", CountGames(), 1)
+CreateStat("FAVOURITES", 0, 2)
+CreateStat("VERSION", CONFIG.Version, 3)
 
-PageHeader(
+local FeaturedTitle = Label(
     DashboardPage,
-    "Welcome to NEXUS",
-    "Your universal script library and workspace."
+    "FEATURED GAMES",
+    UDim2.new(1, -20, 0, 30),
+    UDim2.fromOffset(10, 215),
+    12,
+    Theme.Accent
 )
 
-local Stats = Create("Frame", {
-    Size = UDim2.new(1, 0, 0, 115),
-    Position = UDim2.fromOffset(0, 80),
-    BackgroundTransparency = 1
+local FeaturedHolder = Create("ScrollingFrame", {
+    Size = UDim2.new(1, -20, 0, 190),
+    Position = UDim2.fromOffset(10, 250),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    CanvasSize = UDim2.new(0, 0, 0, 0)
 }, DashboardPage)
 
-local TotalGames = StatCard(
-    Stats,
-    "TOTAL GAMES",
-    #GAMES,
-    "▦",
-    UDim2.new(0, 0, 0, 0)
-)
+local FeaturedGrid = Create("UIGridLayout", {
+    CellSize = UDim2.fromOffset(205, 150),
+    CellPadding = UDim2.fromOffset(12, 12)
+}, FeaturedHolder)
 
-local TotalFavourites = StatCard(
-    Stats,
-    "FAVOURITES",
-    0,
-    "☆",
-    UDim2.new(0.25, 0, 0, 0)
-)
+FeaturedGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    FeaturedHolder.CanvasSize = UDim2.new(
+        0, 0, 0, FeaturedGrid.AbsoluteContentSize.Y + 10
+    )
+end)
 
-local VersionCard = StatCard(
-    Stats,
-    "VERSION",
-    CONFIG.Version,
-    "◇",
-    UDim2.new(0.5, 0, 0, 0)
-)
-
-local SessionCard = StatCard(
-    Stats,
-    "STATUS",
-    "ONLINE",
-    "●",
-    UDim2.new(0.75, 0, 0, 0)
-)
-
--- Featured section
+--==============================================================
+-- 17. LIBRARY PAGE
+--==============================================================
 
 Label(
-    DashboardPage,
-    "Featured games",
-    UDim2.new(1, 0, 0, 30),
-    UDim2.fromOffset(0, 215),
-    Enum.Font.GothamBold
-).TextSize = 17
-
-local FeaturedContainer = Create("Frame", {
-    Size = UDim2.new(1, 0, 0, 130),
-    Position = UDim2.fromOffset(0, 250),
-    BackgroundColor3 = T.Surface,
-    BorderSizePixel = 0
-}, DashboardPage)
-
-Corner(FeaturedContainer, 12)
-Outline(FeaturedContainer, T.Border, 0.4)
-
-local FeaturedGradient = Create("UIGradient", {
-    Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, T.Accent),
-        ColorSequenceKeypoint.new(1, T.Blue)
-    }),
-    Rotation = 0
-}, FeaturedContainer)
-
-Label(
-    FeaturedContainer,
-    "YOUR LIBRARY, YOUR WAY",
-    UDim2.new(1, -30, 0, 30),
-    UDim2.fromOffset(18, 17),
-    Enum.Font.GothamBlack
-).TextSize = 17
-
-Label(
-    FeaturedContainer,
-    "Discover and manage your game entries in one place.",
-    UDim2.new(1, -30, 0, 25),
-    UDim2.fromOffset(18, 49),
-    Enum.Font.Gotham
-).TextSize = 11
-
-local BrowseButton = Button(
-    FeaturedContainer,
-    "BROWSE LIBRARY  →",
-    UDim2.fromOffset(175, 33),
-    UDim2.fromOffset(18, 83),
-    T.Surface
-)
-
--- Recent section
-
-Label(
-    DashboardPage,
-    "Recently added",
-    UDim2.new(1, 0, 0, 30),
-    UDim2.fromOffset(0, 405),
-    Enum.Font.GothamBold
-).TextSize = 17
-
-local Recent = Create("Frame", {
-    Size = UDim2.new(1, 0, 0, 90),
-    Position = UDim2.fromOffset(0, 440),
-    BackgroundColor3 = T.Surface,
-    BorderSizePixel = 0
-}, DashboardPage)
-
-Corner(Recent, 11)
-
-local RecentText = Label(
-    Recent,
-    "Your latest game entries will appear here.",
-    UDim2.new(1, -30, 1, 0),
-    UDim2.fromOffset(15, 0),
-    Enum.Font.Gotham,
-    T.Muted
-)
-
-RecentText.TextSize = 12
-
---==========================================================
--- 19. LIBRARY PAGE
---==========================================================
-
-PageHeader(
     LibraryPage,
     "Game Library",
-    "Browse all developer-published game entries."
+    UDim2.new(1, -20, 0, 40),
+    UDim2.fromOffset(10, 5),
+    24
+)
+
+Label(
+    LibraryPage,
+    "Browse your configured game entries.",
+    UDim2.new(1, -20, 0, 22),
+    UDim2.fromOffset(10, 43),
+    10,
+    Theme.Muted
 )
 
 local SearchBox = Create("TextBox", {
-    Size = UDim2.new(1, 0, 0, 42),
-    Position = UDim2.fromOffset(0, 80),
-    BackgroundColor3 = T.Surface,
-    TextColor3 = T.Text,
-    PlaceholderColor3 = T.Muted,
+    Size = UDim2.new(1, -20, 0, 40),
+    Position = UDim2.fromOffset(10, 75),
+    BackgroundColor3 = Theme.Panel,
     PlaceholderText = "Search games...",
+    PlaceholderColor3 = Theme.Muted,
     Text = "",
+    TextColor3 = Theme.Text,
     TextSize = 12,
     Font = Enum.Font.Gotham,
     ClearTextOnFocus = false,
     BorderSizePixel = 0
 }, LibraryPage)
 
-Corner(SearchBox, 9)
-Outline(SearchBox, T.Border, 0.4)
-Padding(SearchBox, 14, 10, 0, 0)
+Round(SearchBox, 9)
 
-Label(
-    LibraryPage,
-    "CATEGORIES",
-    UDim2.fromOffset(120, 25),
-    UDim2.fromOffset(0, 137),
-    Enum.Font.GothamBold,
-    T.Muted
-).TextSize = 10
-
-local CategoryContainer = Create("Frame", {
-    Size = UDim2.new(1, 0, 0, 37),
-    Position = UDim2.fromOffset(0, 163),
-    BackgroundTransparency = 1
+local CategoryHolder = Create("ScrollingFrame", {
+    Size = UDim2.new(1, -20, 0, 38),
+    Position = UDim2.fromOffset(10, 125),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 0,
+    CanvasSize = UDim2.new(0, 0, 0, 0)
 }, LibraryPage)
 
-local Categories = {
-    "All",
-    "Favourites",
-    "Recent"
-}
+local CategoryLayout = Create("UIListLayout", {
+    FillDirection = Enum.FillDirection.Horizontal,
+    Padding = UDim.new(0, 8)
+}, CategoryHolder)
 
-local SelectedCategory = "All"
-
-local CategoryButtons = {}
-
-for index, category in ipairs(Categories) do
-    local button = Button(
-        CategoryContainer,
-        category,
-        UDim2.fromOffset(category == "Favourites" and 100 or 80, 32),
-        UDim2.fromOffset((index - 1) * 110, 0),
-        category == "All" and T.Accent or T.Surface
-    )
-
-    CategoryButtons[category] = button
-end
-
--- Game grid
-
-local GameGrid = Create("ScrollingFrame", {
-    Size = UDim2.new(1, 0, 0, 300),
-    Position = UDim2.fromOffset(0, 215),
+local GameHolder = Create("ScrollingFrame", {
+    Size = UDim2.new(1, -20, 1, -180),
+    Position = UDim2.fromOffset(10, 172),
     BackgroundTransparency = 1,
     BorderSizePixel = 0,
     ScrollBarThickness = 3,
-    ScrollBarImageColor3 = T.Accent,
-    CanvasSize = UDim2.new(0, 0, 0, 0),
-    AutomaticCanvasSize = Enum.AutomaticSize.Y
+    ScrollBarImageColor3 = Theme.Accent,
+    CanvasSize = UDim2.new(0, 0, 0, 0)
 }, LibraryPage)
 
-local GridLayout = Create("UIGridLayout", {
-    CellSize = UDim2.new(0.5, -9, 0, 125),
-    CellPadding = UDim2.fromOffset(12, 12),
-    SortOrder = Enum.SortOrder.LayoutOrder
-}, GameGrid)
+local GameGrid = Create("UIGridLayout", {
+    CellSize = UDim2.fromOffset(215, 145),
+    CellPadding = UDim2.fromOffset(12, 12)
+}, GameHolder)
 
---==========================================================
--- 20. GAME DETAILS PAGE
---==========================================================
+GameGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    GameHolder.CanvasSize = UDim2.new(
+        0, 0, 0, GameGrid.AbsoluteContentSize.Y + 15
+    )
+end)
 
-local DetailsPage = Create("Frame", {
-    Size = UDim2.new(1, 0, 1, 0),
-    BackgroundColor3 = T.Background,
-    Visible = false,
-    ZIndex = 10
-}, Main)
+local function GetCategories()
+    local categories = {"All"}
+
+    for _, gameData in ipairs(GAME_DATABASE) do
+        if not table.find(categories, gameData.Category) then
+            table.insert(categories, gameData.Category)
+        end
+    end
+
+    return categories
+end
+
+--==============================================================
+-- 18. GAME DETAILS PAGE
+--==============================================================
 
 local DetailBack = Button(
-    DetailsPage,
-    "← BACK",
-    UDim2.fromOffset(90, 34),
-    UDim2.fromOffset(25, 22),
-    T.Surface
+    DetailPage,
+    "←  BACK TO LIBRARY",
+    UDim2.fromOffset(155, 35),
+    UDim2.fromOffset(10, 8)
 )
 
 local DetailTitle = Label(
-    DetailsPage,
+    DetailPage,
     "Game Name",
-    UDim2.new(1, -60, 0, 55),
-    UDim2.fromOffset(25, 90),
-    Enum.Font.GothamBold
+    UDim2.new(1, -20, 0, 45),
+    UDim2.fromOffset(10, 55),
+    25
 )
 
-DetailTitle.TextSize = 29
-
-Label(
-    DetailsPage,
-    "SCRIPT INFORMATION",
-    UDim2.new(1, -60, 0, 25),
-    UDim2.fromOffset(25, 150),
-    Enum.Font.GothamBold,
-    T.Accent
-).TextSize = 10
+local DetailCategory = Label(
+    DetailPage,
+    "CATEGORY",
+    UDim2.new(1, -20, 0, 22),
+    UDim2.fromOffset(10, 100),
+    10,
+    Theme.Accent
+)
 
 local DetailDescription = Label(
-    DetailsPage,
+    DetailPage,
     "",
-    UDim2.new(1, -60, 0, 65),
-    UDim2.fromOffset(25, 180),
-    Enum.Font.Gotham,
-    T.Muted
+    UDim2.new(1, -20, 0, 45),
+    UDim2.fromOffset(10, 130),
+    11,
+    Theme.Muted
 )
-
-DetailDescription.TextWrapped = true
-DetailDescription.TextYAlignment = Enum.TextYAlignment.Top
 
 local DetailStatus = Label(
-    DetailsPage,
-    "ENTRY INFORMATION",
-    UDim2.new(1, -60, 0, 25),
-    UDim2.fromOffset(25, 255),
-    Enum.Font.GothamBold
+    DetailPage,
+    "",
+    UDim2.new(1, -20, 0, 25),
+    UDim2.fromOffset(10, 175),
+    10,
+    Theme.Success
 )
 
-DetailStatus.TextSize = 11
+local DetailFavourite = Button(
+    DetailPage,
+    "☆  ADD TO FAVOURITES",
+    UDim2.fromOffset(190, 38),
+    UDim2.fromOffset(10, 210)
+)
 
-local PreviewBox = Create("TextBox", {
-    Size = UDim2.new(1, -50, 0, 165),
-    Position = UDim2.fromOffset(25, 290),
-    BackgroundColor3 = T.Surface,
-    TextColor3 = T.Muted,
-    PlaceholderText = "",
+local SourceTitle = Label(
+    DetailPage,
+    "SCRIPT SOURCE",
+    UDim2.new(1, -20, 0, 25),
+    UDim2.fromOffset(10, 260),
+    10,
+    Theme.Accent
+)
+
+local SourceViewer = Create("TextBox", {
+    Size = UDim2.new(1, -20, 0, 190),
+    Position = UDim2.fromOffset(10, 290),
+    BackgroundColor3 = Theme.Panel,
     Text = "",
+    TextColor3 = Theme.Text,
     TextSize = 11,
     Font = Enum.Font.Code,
-    TextWrapped = true,
     TextXAlignment = Enum.TextXAlignment.Left,
     TextYAlignment = Enum.TextYAlignment.Top,
+    TextWrapped = false,
+    MultiLine = true,
     ClearTextOnFocus = false,
     TextEditable = false,
-    MultiLine = true,
-    BorderSizePixel = 0,
-    ZIndex = 11
-}, DetailsPage)
+    BorderSizePixel = 0
+}, DetailPage)
 
-Corner(PreviewBox, 10)
-Outline(PreviewBox, T.Border, 0.3)
-Padding(PreviewBox, 12, 12, 12, 12)
+Round(SourceViewer, 9)
 
-local InspectButton = Button(
-    DetailsPage,
-    "INSPECT ENTRY",
-    UDim2.fromOffset(170, 42),
-    UDim2.fromOffset(25, 480),
-    T.Accent
+local SourceCopy = Button(
+    DetailPage,
+    "COPY SOURCE",
+    UDim2.fromOffset(140, 38),
+    UDim2.fromOffset(10, 495),
+    true
 )
 
-local FavouriteButton = Button(
-    DetailsPage,
-    "☆ FAVOURITE",
-    UDim2.fromOffset(150, 42),
-    UDim2.fromOffset(210, 480),
-    T.SurfaceLight
+local SourceNotice = Label(
+    DetailPage,
+    "Source preview only. Review code before use.",
+    UDim2.new(1, -170, 0, 35),
+    UDim2.fromOffset(165, 495),
+    9,
+    Theme.Muted
 )
-
---==========================================================
--- 21. GAME FAVOURITES
---==========================================================
-
-local function IsFavourite(gameData)
-    return State.FavouriteGames[gameData.Name] == true
-end
-
-local function ToggleFavourite(gameData)
-    State.FavouriteGames[gameData.Name] =
-        not IsFavourite(gameData)
-
-    if IsFavourite(gameData) then
-        Notify("Favourites", gameData.Name .. " added.", "Success")
-    else
-        Notify("Favourites", gameData.Name .. " removed.", "Info")
-    end
-
-    local count = 0
-
-    for _ in pairs(State.FavouriteGames) do
-        count += 1
-    end
-
-    TotalFavourites.Text = tostring(count)
-end
-
---==========================================================
--- 22. GAME SELECTION
---==========================================================
-
-local function OpenDetails(gameData)
-    State.SelectedGame = gameData
-
-    DetailTitle.Text = gameData.Name
-    DetailDescription.Text =
-        "This is a developer-published NEXUS library entry.\n" ..
-        "The stored code is available for inspection below."
-
-    DetailStatus.Text = "STORED LUA ENTRY"
-
-    local stored = tostring(gameData.Loadstring or "")
-
-    if stored == "" then
-        stored = "-- No entry supplied."
-    end
-
-    PreviewBox.Text = stored
-
-    FavouriteButton.Text = IsFavourite(gameData)
-        and "★ FAVOURITED"
-        or "☆ FAVOURITE"
-
-    DetailsPage.Visible = true
-
-    State.CurrentPage = "Details"
-end
 
 DetailBack.MouseButton1Click:Connect(function()
-    DetailsPage.Visible = false
+    Navigate("Game Library")
+end)
 
-    if State.CurrentPage == "Details" then
-        State.CurrentPage = "Library"
+local function OpenGame(gameData)
+    State.SelectedGame = gameData
+
+    table.insert(State.Recent, 1, gameData.Name)
+
+    for index = #State.Recent, 6, -1 do
+        table.remove(State.Recent, index)
     end
+
+    DetailTitle.Text = gameData.Name
+    DetailCategory.Text = string.upper(gameData.Category)
+    DetailDescription.Text = gameData.Description
+    DetailStatus.Text = "STATUS: " .. gameData.Status
+    SourceViewer.Text = gameData.Source
+
+    DetailFavourite.Text = IsFavourite(gameData.Name)
+        and "★  REMOVE FAVOURITE"
+        or "☆  ADD TO FAVOURITES"
+
+    Navigate("Details")
+end
+
+DetailFavourite.MouseButton1Click:Connect(function()
+    local gameData = State.SelectedGame
+
+    if not gameData then
+        return
+    end
+
+    if IsFavourite(gameData.Name) then
+        State.Favourites[gameData.Name] = nil
+        Notify("Favourites", "Removed from favourites.", "Success")
+    else
+        State.Favourites[gameData.Name] = true
+        Notify("Favourites", "Added to favourites.", "Success")
+    end
+
+    DetailFavourite.Text = IsFavourite(gameData.Name)
+        and "★  REMOVE FAVOURITE"
+        or "☆  ADD TO FAVOURITES"
+
+    StatValues.FAVOURITES.Text = tostring(CountFavourites())
 end)
 
-FavouriteButton.MouseButton1Click:Connect(function()
-    if not State.SelectedGame then return end
+SourceCopy.MouseButton1Click:Connect(function()
+    if not State.SelectedGame then
+        return
+    end
 
-    ToggleFavourite(State.SelectedGame)
-
-    FavouriteButton.Text = IsFavourite(State.SelectedGame)
-        and "★ FAVOURITED"
-        or "☆ FAVOURITE"
-end)
-
-InspectButton.MouseButton1Click:Connect(function()
-    if not State.SelectedGame then return end
+    -- Roblox LocalScripts do not provide a standard clipboard API.
+    -- Selectable source remains available in the preview box.
+    SourceViewer:CaptureFocus()
+    SourceViewer.CursorPosition = 1
 
     Notify(
-        "Entry inspection",
-        "This entry is displayed as text and has not been executed.",
-        "Info"
+        "Source viewer",
+        "Select and copy the displayed source manually.",
+        "Success"
     )
 end)
 
---==========================================================
--- 23. GAME CARD BUILDER
---==========================================================
+--==============================================================
+-- 19. GAME CARD CREATION
+--==============================================================
 
-local GameCards = {}
-
-local function ClearCards()
-    for _, card in ipairs(GameCards) do
-        if card.Parent then
-            card:Destroy()
-        end
-    end
-
-    table.clear(GameCards)
-end
-
-local function MakeCard(gameData, index)
-    local card = Create("TextButton", {
-        Name = "GameCard",
-        BackgroundColor3 = T.Surface,
-        BorderSizePixel = 0,
-        Text = "",
-        AutoButtonColor = false,
-        LayoutOrder = index
-    }, GameGrid)
-
-    Corner(card, 12)
-    Outline(card, T.Border, 0.45)
-
-    local icon = Create("Frame", {
-        Size = UDim2.fromOffset(42, 42),
-        Position = UDim2.fromOffset(12, 12),
-        BackgroundColor3 = T.Accent,
+local function CreateGameCard(parent, gameData)
+    local card = Create("Frame", {
+        BackgroundColor3 = Theme.Card,
         BorderSizePixel = 0
-    }, card)
+    }, parent)
 
-    Corner(icon, 10)
+    Round(card, 11)
+    Outline(card, Theme.Accent, 0.8)
 
     Label(
-        icon,
-        string.sub(gameData.Name, 1, 1):upper(),
-        UDim2.new(1, 0, 1, 0),
-        UDim2.fromOffset(0, 0),
-        Enum.Font.GothamBlack,
-        Color3.new(1, 1, 1)
-    ).TextXAlignment = Enum.TextXAlignment.Center
-
-    local name = Label(
         card,
         gameData.Name,
-        UDim2.new(1, -72, 0, 30),
-        UDim2.fromOffset(64, 12),
-        Enum.Font.GothamBold
+        UDim2.new(1, -20, 0, 25),
+        UDim2.fromOffset(12, 10),
+        14
     )
 
-    name.TextSize = 13
-
-    local category = Label(
+    Label(
         card,
-        "GAME ENTRY",
-        UDim2.new(1, -72, 0, 22),
-        UDim2.fromOffset(64, 38),
-        Enum.Font.Gotham,
-        T.Muted
+        gameData.Category,
+        UDim2.new(1, -20, 0, 20),
+        UDim2.fromOffset(12, 37),
+        9,
+        Theme.Accent
     )
 
-    category.TextSize = 9
-
-    local bottom = Label(
+    Label(
         card,
-        "OPEN DETAILS  →",
-        UDim2.new(1, -24, 0, 25),
-        UDim2.fromOffset(12, 86),
-        Enum.Font.GothamBold,
-        T.Accent
+        gameData.Description,
+        UDim2.new(1, -20, 0, 35),
+        UDim2.fromOffset(12, 59),
+        9,
+        Theme.Muted
     )
 
-    bottom.TextSize = 9
-
-    local star = Label(
+    local view = Button(
         card,
-        IsFavourite(gameData) and "★" or "",
-        UDim2.fromOffset(25, 25),
-        UDim2.new(1, -33, 0, 8),
-        Enum.Font.GothamBold,
-        T.Accent
+        "VIEW DETAILS  →",
+        UDim2.new(1, -20, 0, 30),
+        UDim2.fromOffset(10, 105),
+        true
     )
 
-    star.TextXAlignment = Enum.TextXAlignment.Center
-
-    card.MouseEnter:Connect(function()
-        Animate(card, {
-            BackgroundColor3 = T.SurfaceLight
-        }, 0.15)
-
-        Animate(card, {
-            Size = UDim2.new(0.5, -9, 0, 129)
-        }, 0.15)
+    view.MouseButton1Click:Connect(function()
+        OpenGame(gameData)
     end)
 
-    card.MouseLeave:Connect(function()
-        Animate(card, {
-            BackgroundColor3 = T.Surface
-        }, 0.15)
-
-        Animate(card, {
-            Size = UDim2.new(0.5, -9, 0, 125)
-        }, 0.15)
-    end)
-
-    card.MouseButton1Click:Connect(function()
-        OpenDetails(gameData)
-    end)
-
-    GameCards[#GameCards + 1] = card
+    return card
 end
 
---==========================================================
--- 24. FILTERING
---==========================================================
+--==============================================================
+-- 20. LIBRARY FILTERING
+--==============================================================
 
 local function RefreshLibrary()
-    ClearCards()
+    ClearContainer(GameHolder)
 
     local query = string.lower(SearchBox.Text)
 
-    local count = 0
-
-    for index, gameData in ipairs(GAMES) do
-        local name = string.lower(gameData.Name or "")
-        local stored = string.lower(gameData.Loadstring or "")
-
-        local matchesSearch =
-            query == ""
-            or string.find(name, query, 1, true) ~= nil
-            or string.find(stored, query, 1, true) ~= nil
-
-        local matchesCategory = true
-
-        if SelectedCategory == "Favourites" then
-            matchesCategory = IsFavourite(gameData)
-        elseif SelectedCategory == "Recent" then
-            matchesCategory = index > math.max(0, #GAMES - 5)
-        end
-
-        if matchesSearch and matchesCategory then
-            count += 1
-            MakeCard(gameData, index)
-        end
-    end
-
-    if count == 0 then
-        local empty = Label(
-            GameGrid,
-            "No games found. Try another search.",
-            UDim2.new(1, -20, 0, 45),
-            UDim2.fromOffset(0, 0),
-            Enum.Font.Gotham,
-            T.Muted
+    for _, gameData in ipairs(GAME_DATABASE) do
+        local nameMatches = string.find(
+            string.lower(gameData.Name),
+            query,
+            1,
+            true
         )
 
-        empty.TextXAlignment = Enum.TextXAlignment.Center
+        local categoryMatches =
+            State.SelectedCategory == "All"
+            or gameData.Category == State.SelectedCategory
+
+        if nameMatches and categoryMatches then
+            CreateGameCard(GameHolder, gameData)
+        end
     end
 end
 
-SearchBox:GetPropertyChangedSignal("Text"):Connect(RefreshLibrary)
+for _, category in ipairs(GetCategories()) do
+    local categoryButton = Button(
+        CategoryHolder,
+        category,
+        UDim2.fromOffset(105, 32),
+        UDim2.fromOffset(0, 0)
+    )
 
-for category, button in pairs(CategoryButtons) do
-    button.MouseButton1Click:Connect(function()
-        SelectedCategory = category
-
-        for name, other in pairs(CategoryButtons) do
-            other.BackgroundColor3 =
-                name == category and T.Accent or T.Surface
-        end
-
+    categoryButton.MouseButton1Click:Connect(function()
+        State.SelectedCategory = category
         RefreshLibrary()
     end)
 end
 
---==========================================================
--- 25. FAVOURITES PAGE
---==========================================================
+CategoryLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    CategoryHolder.CanvasSize = UDim2.new(
+        0, CategoryLayout.AbsoluteContentSize.X + 10, 0, 0
+    )
+end)
 
-PageHeader(
-    FavouritePage,
-    "Favourites",
-    "Your saved game entries."
-)
+SearchBox:GetPropertyChangedSignal("Text"):Connect(RefreshLibrary)
 
-local FavouriteInfo = Label(
-    FavouritePage,
-    "Select a favourite game to view its details.",
-    UDim2.new(1, -10, 0, 30),
-    UDim2.fromOffset(0, 75),
-    Enum.Font.Gotham,
-    T.Muted
-)
+--==============================================================
+-- 21. FEATURED GAMES
+--==============================================================
 
-FavouriteInfo.TextSize = 11
-
-local FavouriteList = Create("Frame", {
-    Size = UDim2.new(1, 0, 0, 350),
-    Position = UDim2.fromOffset(0, 115),
-    BackgroundTransparency = 1
-}, FavouritePage)
-
-local function RefreshFavourites()
-    FavouriteList:ClearAllChildren()
-
-    local layout = Create("UIListLayout", {
-        Padding = UDim.new(0, 10)
-    }, FavouriteList)
-
-    local found = false
-
-    for _, gameData in ipairs(GAMES) do
-        if IsFavourite(gameData) then
-            found = true
-
-            local button = Button(
-                FavouriteList,
-                "★   " .. gameData.Name .. "     →",
-                UDim2.new(1, 0, 0, 48),
-                UDim2.new(0, 0, 0, 0),
-                T.Surface
-            )
-
-            button.TextXAlignment = Enum.TextXAlignment.Left
-            Padding(button, 14, 10, 0, 0)
-
-            button.MouseButton1Click:Connect(function()
-                OpenDetails(gameData)
-            end)
-        end
-    end
-
-    if not found then
-        Label(
-            FavouriteList,
-            "No favourites saved yet.",
-            UDim2.new(1, 0, 0, 50),
-            UDim2.new(0, 0, 0, 0),
-            Enum.Font.Gotham,
-            T.Muted
-        ).TextXAlignment = Enum.TextXAlignment.Center
+for _, gameData in ipairs(GAME_DATABASE) do
+    if gameData.Featured then
+        CreateGameCard(FeaturedHolder, gameData)
     end
 end
 
---==========================================================
--- 26. SETTINGS PAGE
---==========================================================
+--==============================================================
+-- 22. FAVOURITES PAGE
+--==============================================================
 
-PageHeader(
-    SettingsPage,
-    "Settings",
-    "Configure your NEXUS interface."
+Label(
+    FavouritesPage,
+    "Favourites",
+    UDim2.new(1, -20, 0, 40),
+    UDim2.fromOffset(10, 5),
+    24
 )
 
-local function SettingRow(title, description, position, initial, callback)
+Label(
+    FavouritesPage,
+    "Your saved game entries.",
+    UDim2.new(1, -20, 0, 22),
+    UDim2.fromOffset(10, 43),
+    10,
+    Theme.Muted
+)
+
+local FavouriteHolder = Create("ScrollingFrame", {
+    Size = UDim2.new(1, -20, 1, -80),
+    Position = UDim2.fromOffset(10, 75),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    CanvasSize = UDim2.new(0, 0, 0, 0)
+}, FavouritesPage)
+
+local FavouriteGrid = Create("UIGridLayout", {
+    CellSize = UDim2.fromOffset(215, 145),
+    CellPadding = UDim2.fromOffset(12, 12)
+}, FavouriteHolder)
+
+FavouriteGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    FavouriteHolder.CanvasSize = UDim2.new(
+        0, 0, 0, FavouriteGrid.AbsoluteContentSize.Y + 10
+    )
+end)
+
+local function RefreshFavourites()
+    ClearContainer(FavouriteHolder)
+
+    for _, gameData in ipairs(GAME_DATABASE) do
+        if IsFavourite(gameData.Name) then
+            CreateGameCard(FavouriteHolder, gameData)
+        end
+    end
+end
+
+--==============================================================
+-- 23. RECENTLY VIEWED PAGE
+--==============================================================
+
+Label(
+    RecentPage,
+    "Recently Viewed",
+    UDim2.new(1, -20, 0, 40),
+    UDim2.fromOffset(10, 5),
+    24
+)
+
+Label(
+    RecentPage,
+    "Your recently opened game entries.",
+    UDim2.new(1, -20, 0, 22),
+    UDim2.fromOffset(10, 43),
+    10,
+    Theme.Muted
+)
+
+local RecentHolder = Create("ScrollingFrame", {
+    Size = UDim2.new(1, -20, 1, -80),
+    Position = UDim2.fromOffset(10, 75),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    CanvasSize = UDim2.new(0, 0, 0, 0)
+}, RecentPage)
+
+local RecentGrid = Create("UIGridLayout", {
+    CellSize = UDim2.fromOffset(215, 145),
+    CellPadding = UDim2.fromOffset(12, 12)
+}, RecentHolder)
+
+RecentGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    RecentHolder.CanvasSize = UDim2.new(
+        0, 0, 0, RecentGrid.AbsoluteContentSize.Y + 10
+    )
+end)
+
+local function RefreshRecent()
+    ClearContainer(RecentHolder)
+
+    for _, recentName in ipairs(State.Recent) do
+        for _, gameData in ipairs(GAME_DATABASE) do
+            if gameData.Name == recentName then
+                CreateGameCard(RecentHolder, gameData)
+            end
+        end
+    end
+end
+
+--==============================================================
+-- 24. SETTINGS PAGE
+--==============================================================
+
+Label(
+    SettingsPage,
+    "Settings",
+    UDim2.new(1, -20, 0, 40),
+    UDim2.fromOffset(10, 5),
+    24
+)
+
+Label(
+    SettingsPage,
+    "Customise your NEXUS interface.",
+    UDim2.new(1, -20, 0, 22),
+    UDim2.fromOffset(10, 43),
+    10,
+    Theme.Muted
+)
+
+local function SettingRow(title, description, y)
     local row = Create("Frame", {
-        Size = UDim2.new(1, 0, 0, 75),
-        Position = position,
-        BackgroundColor3 = T.Surface,
+        Size = UDim2.new(1, -20, 0, 70),
+        Position = UDim2.fromOffset(10, y),
+        BackgroundColor3 = Theme.Panel,
         BorderSizePixel = 0
     }, SettingsPage)
 
-    Corner(row, 10)
-    Outline(row, T.Border, 0.6)
+    Round(row, 10)
 
     Label(
         row,
         title,
-        UDim2.new(1, -100, 0, 25),
-        UDim2.fromOffset(14, 10),
-        Enum.Font.GothamBold
+        UDim2.new(1, -140, 0, 25),
+        UDim2.fromOffset(12, 8),
+        12
     )
 
-    local descriptionLabel = Label(
+    Label(
         row,
         description,
-        UDim2.new(1, -110, 0, 23),
-        UDim2.fromOffset(14, 36),
-        Enum.Font.Gotham,
-        T.Muted
+        UDim2.new(1, -140, 0, 22),
+        UDim2.fromOffset(12, 35),
+        9,
+        Theme.Muted
     )
-
-    descriptionLabel.TextSize = 10
-
-    local toggle = Button(
-        row,
-        initial and "ON" or "OFF",
-        UDim2.fromOffset(55, 29),
-        UDim2.new(1, -70, 0.5, -14),
-        initial and T.Accent or T.SurfaceLight
-    )
-
-    local value = initial
-
-    toggle.MouseButton1Click:Connect(function()
-        value = not value
-
-        toggle.Text = value and "ON" or "OFF"
-
-        Animate(toggle, {
-            BackgroundColor3 = value and T.Accent or T.SurfaceLight
-        })
-
-        callback(value)
-    end)
 
     return row
 end
 
-SettingRow(
-    "Notifications",
-    "Show in-app notification messages.",
-    UDim2.fromOffset(0, 80),
-    true,
-    function(value)
-        State.Notifications = value
-    end
+local ThemeRow = SettingRow(
+    "Interface theme",
+    "Change the appearance of NEXUS.",
+    85
 )
 
-SettingRow(
-    "Animations",
-    "Enable smooth transitions and animations.",
-    UDim2.fromOffset(0, 165),
-    true,
-    function(value)
-        State.Animations = value
-    end
+local ThemeButton = Button(
+    ThemeRow,
+    State.CurrentTheme,
+    UDim2.fromOffset(105, 35),
+    UDim2.new(1, -118, 0, 17)
 )
 
-SettingRow(
-    "Compact cards",
-    "Preference reserved for future card layouts.",
-    UDim2.fromOffset(0, 250),
-    false,
-    function(value)
-        State.CompactCards = value
-    end
-)
+local Themes = {"Purple", "Blue", "Red"}
 
-local SettingsReset = Button(
-    SettingsPage,
-    "RESET SETTINGS",
-    UDim2.fromOffset(160, 38),
-    UDim2.fromOffset(0, 345),
-    T.SurfaceLight
-)
+ThemeButton.MouseButton1Click:Connect(function()
+    local index = table.find(Themes, State.CurrentTheme) or 1
+    index = index % #Themes + 1
 
-SettingsReset.MouseButton1Click:Connect(function()
-    State.Notifications = true
-    State.Animations = true
-    State.CompactCards = false
+    State.CurrentTheme = Themes[index]
+    Theme = THEMES[State.CurrentTheme]
 
-    Notify("Settings", "Some preferences will reset after restarting NEXUS.", "Info")
+    ThemeButton.Text = State.CurrentTheme
+
+    Notify(
+        "Theme changed",
+        "Selected " .. State.CurrentTheme .. " theme.",
+        "Success"
+    )
 end)
 
---==========================================================
--- 27. ABOUT PAGE
---==========================================================
-
-PageHeader(
-    AboutPage,
-    "About NEXUS",
-    "Information about this library."
+local AnimationRow = SettingRow(
+    "Animations",
+    "Enable or disable interface transitions.",
+    170
 )
 
-local AboutCard = Create("Frame", {
-    Size = UDim2.new(1, 0, 0, 260),
-    Position = UDim2.fromOffset(0, 80),
-    BackgroundColor3 = T.Surface,
+local AnimationButton = Button(
+    AnimationRow,
+    "ENABLED",
+    UDim2.fromOffset(105, 35),
+    UDim2.new(1, -118, 0, 17)
+)
+
+AnimationButton.MouseButton1Click:Connect(function()
+    CONFIG.Animations = not CONFIG.Animations
+    AnimationButton.Text = CONFIG.Animations and "ENABLED" or "DISABLED"
+end)
+
+local NotificationRow = SettingRow(
+    "Notifications",
+    "Show NEXUS status messages.",
+    255
+)
+
+local NotificationButton = Button(
+    NotificationRow,
+    "ENABLED",
+    UDim2.fromOffset(105, 35),
+    UDim2.new(1, -118, 0, 17)
+)
+
+NotificationButton.MouseButton1Click:Connect(function()
+    CONFIG.ShowNotifications = not CONFIG.ShowNotifications
+
+    NotificationButton.Text =
+        CONFIG.ShowNotifications and "ENABLED" or "DISABLED"
+end)
+
+--==============================================================
+-- 25. ABOUT PAGE
+--==============================================================
+
+Label(
+    AboutPage,
+    "About NEXUS",
+    UDim2.new(1, -20, 0, 45),
+    UDim2.fromOffset(10, 5),
+    26
+)
+
+local AboutPanel = Create("Frame", {
+    Size = UDim2.new(1, -20, 0, 260),
+    Position = UDim2.fromOffset(10, 65),
+    BackgroundColor3 = Theme.Panel,
     BorderSizePixel = 0
 }, AboutPage)
 
-Corner(AboutCard, 12)
-Outline(AboutCard, T.Border, 0.4)
+Round(AboutPanel, 12)
+Outline(AboutPanel, Theme.Accent, 0.65)
 
 Label(
-    AboutCard,
+    AboutPanel,
     "N E X U S",
-    UDim2.new(1, -30, 0, 50),
-    UDim2.fromOffset(18, 15),
-    Enum.Font.GothamBlack,
-    T.Accent
-).TextSize = 28
-
-local aboutText = Label(
-    AboutCard,
-    "Universal Script Library\n\n" ..
-    "Version: " .. CONFIG.Version .. "\n" ..
-    "Developer: " .. CONFIG.Developer .. "\n" ..
-    "Total entries: " .. #GAMES .. "\n\n" ..
-    "NEXUS provides a central interface for viewing " ..
-    "developer-published game entries.\n\n" ..
-    "Stored code is treated as text by this edition.",
-    UDim2.new(1, -36, 0, 185),
-    UDim2.fromOffset(18, 72),
-    Enum.Font.Gotham,
-    T.Muted
+    UDim2.new(1, -30, 0, 55),
+    UDim2.fromOffset(18, 20),
+    30,
+    Theme.Accent
 )
 
-aboutText.TextSize = 12
-aboutText.TextWrapped = true
-aboutText.TextYAlignment = Enum.TextYAlignment.Top
+Label(
+    AboutPanel,
+    "A centralised game library and script information hub.",
+    UDim2.new(1, -35, 0, 50),
+    UDim2.fromOffset(18, 85),
+    12,
+    Theme.Text
+)
 
---==========================================================
--- 28. BUTTON CONNECTIONS
---==========================================================
+Label(
+    AboutPanel,
+    "Version: " .. CONFIG.Version ..
+    "\nGames configured: " .. CountGames() ..
+    "\nInterface: NEXUS Framework" ..
+    "\nBuild: Single file",
+    UDim2.new(1, -35, 0, 100),
+    UDim2.fromOffset(18, 145),
+    10,
+    Theme.Muted
+)
 
-DashboardButton.MouseButton1Click:Connect(function()
-    DetailsPage.Visible = false
-    Navigate("Dashboard")
-end)
+--==============================================================
+-- 26. ACCESS SCREEN
+--==============================================================
 
-LibraryButton.MouseButton1Click:Connect(function()
-    DetailsPage.Visible = false
-    Navigate("Library")
-    RefreshLibrary()
-end)
-
-FavouritesButton.MouseButton1Click:Connect(function()
-    DetailsPage.Visible = false
-    Navigate("Favourites")
-    RefreshFavourites()
-end)
-
-SettingsButton.MouseButton1Click:Connect(function()
-    DetailsPage.Visible = false
-    Navigate("Settings")
-end)
-
-AboutButton.MouseButton1Click:Connect(function()
-    DetailsPage.Visible = false
-    Navigate("About")
-end)
-
-BrowseButton.MouseButton1Click:Connect(function()
-    DetailsPage.Visible = false
-    Navigate("Library")
-    RefreshLibrary()
-end)
-
---==========================================================
--- 29. AUTHENTICATION SCREEN
---==========================================================
-
-local Authentication = Create("Frame", {
-    Size = UDim2.new(1, 0, 1, 0),
-    BackgroundColor3 = T.Background,
+local AccessOverlay = Create("Frame", {
+    Size = UDim2.fromScale(1, 1),
+    BackgroundColor3 = Theme.Background,
     BorderSizePixel = 0,
-    ZIndex = 50
+    ZIndex = 20,
+    Visible = CONFIG.StartWithAccessScreen
 }, Main)
 
-Corner(Authentication, 17)
+Round(AccessOverlay, 15)
 
-local AuthGlow = Create("Frame", {
-    Size = UDim2.fromOffset(450, 450),
-    Position = UDim2.new(0.5, -225, 0, -250),
-    BackgroundColor3 = T.Accent,
-    BackgroundTransparency = 0.94,
-    BorderSizePixel = 0,
-    ZIndex = 50
-}, Authentication)
-
-Corner(AuthGlow, 250)
-
-Label(
-    Authentication,
+local AccessLogo = Label(
+    AccessOverlay,
     "N E X U S",
-    UDim2.new(1, 0, 0, 65),
-    UDim2.fromOffset(0, 110),
-    Enum.Font.GothamBlack,
-    T.Text
-).TextXAlignment = Enum.TextXAlignment.Center
-
-local AuthSubtitle = Label(
-    Authentication,
-    "UNIVERSAL SCRIPT LIBRARY",
-    UDim2.new(1, 0, 0, 25),
-    UDim2.fromOffset(0, 175),
-    Enum.Font.GothamBold,
-    T.Accent
+    UDim2.fromOffset(400, 65),
+    UDim2.new(0.5, -200, 0.5, -160),
+    36,
+    Theme.Accent
 )
 
-AuthSubtitle.TextXAlignment = Enum.TextXAlignment.Center
-AuthSubtitle.TextSize = 10
+AccessLogo.TextXAlignment = Enum.TextXAlignment.Center
+AccessLogo.ZIndex = 21
 
-local AuthWelcome = Label(
-    Authentication,
-    "Welcome back.",
-    UDim2.new(1, 0, 0, 35),
-    UDim2.fromOffset(0, 225),
-    Enum.Font.GothamBold
+local AccessSubtitle = Label(
+    AccessOverlay,
+    "YOUR CENTRAL GAME LIBRARY",
+    UDim2.fromOffset(350, 25),
+    UDim2.new(0.5, -175, 0.5, -105),
+    10,
+    Theme.Muted
 )
 
-AuthWelcome.TextXAlignment = Enum.TextXAlignment.Center
-AuthWelcome.TextSize = 22
+AccessSubtitle.TextXAlignment = Enum.TextXAlignment.Center
+AccessSubtitle.ZIndex = 21
 
-local AuthDescription = Label(
-    Authentication,
-    "Enter your access key to continue to NEXUS.",
-    UDim2.new(1, 0, 0, 25),
-    UDim2.fromOffset(0, 260),
-    Enum.Font.Gotham,
-    T.Muted
-)
-
-AuthDescription.TextXAlignment = Enum.TextXAlignment.Center
-AuthDescription.TextSize = 11
-
-local AuthPanel = Create("Frame", {
-    Size = UDim2.fromOffset(370, 160),
-    Position = UDim2.new(0.5, -185, 0, 310),
-    BackgroundColor3 = T.Surface,
-    BorderSizePixel = 0,
-    ZIndex = 51
-}, Authentication)
-
-Corner(AuthPanel, 13)
-Outline(AuthPanel, T.Border, 0.4)
-
-local KeyInput = Create("TextBox", {
-    Size = UDim2.new(1, -36, 0, 43),
-    Position = UDim2.fromOffset(18, 20),
-    BackgroundColor3 = T.SurfaceLight,
-    TextColor3 = T.Text,
-    PlaceholderColor3 = T.Muted,
-    PlaceholderText = "Enter access key",
+local AccessBox = Create("TextBox", {
+    Size = UDim2.fromOffset(320, 45),
+    Position = UDim2.new(0.5, -160, 0.5, -45),
+    BackgroundColor3 = Theme.Panel,
+    PlaceholderText = "Enter access key...",
+    PlaceholderColor3 = Theme.Muted,
     Text = "",
+    TextColor3 = Theme.Text,
     TextSize = 12,
     Font = Enum.Font.Gotham,
     ClearTextOnFocus = false,
     BorderSizePixel = 0,
-    ZIndex = 52
-}, AuthPanel)
+    ZIndex = 21
+}, AccessOverlay)
 
-Corner(KeyInput, 8)
-Padding(KeyInput, 12, 10, 0, 0)
+Round(AccessBox, 9)
+Outline(AccessBox, Theme.Accent, 0.5)
 
-local UnlockButton = Button(
-    AuthPanel,
+local AccessButton = Button(
+    AccessOverlay,
     "UNLOCK NEXUS",
-    UDim2.new(1, -36, 0, 43),
-    UDim2.fromOffset(18, 80),
-    T.Accent
+    UDim2.fromOffset(320, 45),
+    UDim2.new(0.5, -160, 0.5, 12),
+    true
 )
 
-UnlockButton.ZIndex = 52
+AccessButton.ZIndex = 21
 
-local AuthStatus = Label(
-    AuthPanel,
+local AccessMessage = Label(
+    AccessOverlay,
     "AUTHENTICATION REQUIRED",
-    UDim2.new(1, -36, 0, 20),
-    UDim2.fromOffset(18, 128),
-    Enum.Font.GothamBold,
-    T.Muted
+    UDim2.fromOffset(320, 25),
+    UDim2.new(0.5, -160, 0.5, 70),
+    9,
+    Theme.Muted
 )
 
-AuthStatus.TextSize = 9
-AuthStatus.TextXAlignment = Enum.TextXAlignment.Center
-AuthStatus.ZIndex = 52
-
---==========================================================
--- 30. AUTHENTICATION LOGIC
---==========================================================
+AccessMessage.TextXAlignment = Enum.TextXAlignment.Center
+AccessMessage.ZIndex = 21
 
 local function Authenticate()
-    if State.Authenticated then return end
-
-    if KeyInput.Text == CONFIG.Key then
+    if AccessBox.Text == CONFIG.AccessKey then
         State.Authenticated = true
 
-        AuthStatus.Text = "ACCESS GRANTED"
-        AuthStatus.TextColor3 = T.Success
+        Animate(AccessOverlay, {
+            BackgroundTransparency = 1
+        }, 0.25)
+
+        task.wait(0.25)
+        AccessOverlay.Visible = false
+
+        Navigate(CONFIG.DefaultPage)
 
         Notify(
-            "Welcome to NEXUS",
-            "Authentication successful.",
+            "Access granted",
+            "Welcome to NEXUS.",
             "Success"
         )
-
-        task.wait(0.3)
-
-        Animate(Authentication, {
-            BackgroundTransparency = 1
-        }, 0.3)
-
-        task.wait(0.3)
-
-        Authentication.Visible = false
-
-        for _, child in ipairs(Authentication:GetDescendants()) do
-            if child:IsA("GuiObject") then
-                child.Visible = false
-            end
-        end
-
-        Navigate("Dashboard")
-
     else
-        AuthStatus.Text = "INVALID ACCESS KEY"
-        AuthStatus.TextColor3 = T.Error
+        AccessMessage.Text = "INVALID ACCESS KEY"
+        AccessMessage.TextColor3 = Theme.Danger
+        AccessBox.Text = ""
 
         Notify(
             "Authentication failed",
-            "The access key you entered is incorrect.",
+            "The access key was incorrect.",
             "Error"
         )
-
-        KeyInput.Text = ""
-
-        Animate(KeyInput, {
-            BackgroundColor3 = Color3.fromRGB(75, 32, 43)
-        }, 0.12)
-
-        task.wait(0.2)
-
-        Animate(KeyInput, {
-            BackgroundColor3 = T.SurfaceLight
-        }, 0.2)
     end
 end
 
-UnlockButton.MouseButton1Click:Connect(Authenticate)
+AccessButton.MouseButton1Click:Connect(Authenticate)
 
-KeyInput.FocusLost:Connect(function(enterPressed)
+AccessBox.FocusLost:Connect(function(enterPressed)
     if enterPressed then
         Authenticate()
     end
 end)
 
---==========================================================
--- 31. INITIALISE
---==========================================================
+--==============================================================
+-- 27. REFRESH SYSTEM
+--==============================================================
+
+local function RefreshAll()
+    RefreshLibrary()
+    RefreshFavourites()
+    RefreshRecent()
+
+    StatValues.GAMES.Text = tostring(CountGames())
+    StatValues.FAVOURITES.Text = tostring(CountFavourites())
+end
+
+--==============================================================
+-- 28. INITIALISATION
+--==============================================================
+
+RefreshAll()
 
 Navigate("Dashboard")
 
-DetailsPage.Visible = false
-Authentication.Visible = true
+print("================================")
+print(" NEXUS " .. CONFIG.Version)
+print(" Framework initialised")
+print(" Games: " .. CountGames())
+print("================================")
 
-RefreshLibrary()
-RefreshFavourites()
-
-print("======================================")
-print(" NEXUS PREMIUM INITIALISED")
-print(" VERSION: " .. CONFIG.Version)
-print(" GAME ENTRIES: " .. #GAMES)
-print("======================================")
-
-Notify(
-    "NEXUS",
-    "Premium interface initialised. Authentication required.",
-    "Info"
-)
-
---==========================================================
--- END OF NEXUS
---==========================================================
+if not CONFIG.StartWithAccessScreen then
+    State.Authenticated = true
+    Navigate(CONFIG.DefaultPage)
+else
+    State.Authenticated = false
+end
