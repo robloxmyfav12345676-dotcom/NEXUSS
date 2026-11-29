@@ -18,6 +18,7 @@
     - Favourites
     - Recently viewed
     - Script source viewer
+    - Per-game OPEN workflow
     - Settings page
     - Theme selection
     - Notifications
@@ -27,9 +28,9 @@
     - Confirmation dialogs
     - Responsive scrolling
 
-    Add your own game information in GAME_DATABASE.
-    Script entries are displayed as source previews.
-    This framework does not execute arbitrary loadstrings.
+    Add your own game information and script source in GAME_DATABASE.
+    Selecting a game opens its details; the OPEN button runs its stored source.
+    Script execution depends on the environment providing loadstring.
 ]]
 
 --==============================================================
@@ -38,7 +39,7 @@
 
 local CONFIG = {
     Name = "NEXUS",
-    Version = "3.0.0",
+    Version = "3.0.1",
     AccessKey = "retardedfatfuckingnigger",
 
     WindowWidth = 1050,
@@ -954,9 +955,9 @@ local SourceViewer = Create("TextBox", {
 
 Round(SourceViewer, 9)
 
-local SourceCopy = Button(
+local SourceOpen = Button(
     DetailPage,
-    "COPY SOURCE",
+    "OPEN",
     UDim2.fromOffset(140, 38),
     UDim2.fromOffset(10, 495),
     true
@@ -964,7 +965,7 @@ local SourceCopy = Button(
 
 local SourceNotice = Label(
     DetailPage,
-    "Source preview only. Review code before use.",
+    "Run the selected game's configured script.",
     UDim2.new(1, -170, 0, 35),
     UDim2.fromOffset(165, 495),
     9,
@@ -1019,21 +1020,45 @@ DetailFavourite.MouseButton1Click:Connect(function()
     StatValues.FAVOURITES.Text = tostring(CountFavourites())
 end)
 
-SourceCopy.MouseButton1Click:Connect(function()
-    if not State.SelectedGame then
+SourceOpen.MouseButton1Click:Connect(function()
+    local gameData = State.SelectedGame
+
+    if not gameData then
+        Notify("Nothing selected", "Choose a game first.", "Error")
         return
     end
 
-    -- Roblox LocalScripts do not provide a standard clipboard API.
-    -- Selectable source remains available in the preview box.
-    SourceViewer:CaptureFocus()
-    SourceViewer.CursorPosition = 1
+    local source = gameData.Source
+    if type(source) ~= "string" or source:match("^%s*$") then
+        Notify("Missing script", "This game has no script configured.", "Error")
+        return
+    end
 
-    Notify(
-        "Source viewer",
-        "Select and copy the displayed source manually.",
-        "Success"
-    )
+    -- GAME_DATABASE.Source contains the complete script text.
+    -- Example: loadstring(game:HttpGet("https://example.com/script"))()
+    -- This requires an environment that provides loadstring and HttpGet.
+    if type(loadstring) ~= "function" then
+        Notify("Unsupported environment", "loadstring is not available here.", "Error")
+        return
+    end
+
+    local compileOk, compiledScript = pcall(loadstring, source)
+    if not compileOk then
+        Notify("Compile error", tostring(compiledScript), "Error")
+        return
+    end
+
+    if type(compiledScript) ~= "function" then
+        Notify("Compile error", "The source did not compile into a function.", "Error")
+        return
+    end
+
+    local runOk, runError = pcall(compiledScript)
+    if runOk then
+        Notify("Script opened", gameData.Name .. " script started.", "Success")
+    else
+        Notify("Script error", tostring(runError), "Error")
+    end
 end)
 
 --==============================================================
@@ -1077,7 +1102,7 @@ local function CreateGameCard(parent, gameData)
 
     local view = Button(
         card,
-        "VIEW DETAILS  →",
+        "OPEN  →",
         UDim2.new(1, -20, 0, 30),
         UDim2.fromOffset(10, 105),
         true
