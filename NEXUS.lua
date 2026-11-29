@@ -66,8 +66,8 @@ local GAMES = {
     },
 
     {
-        Name = "all games below are coming out soon greenvilel only rn",
-        Loadstring = "YOUR BLOXBURG LOADSTRING HERE"
+        Name = "Grow a garden",
+        Loadstring = "loadstring(game:HttpGet("https://raw.githubusercontent.com/Wonik99/library-hub/refs/heads/main/growagarden2"))()"
     },
 
     {
