@@ -5,7 +5,7 @@
                   SINGLE FILE HUB FRAMEWORK
     ============================================================
 
-    Version: 3.0.0
+    Version: 3.1.0
     Type: Roblox LocalScript GUI
     Author: NEXUS
 
@@ -28,9 +28,10 @@
     - Confirmation dialogs
     - Responsive scrolling
 
-    Add your own game information and script source in GAME_DATABASE.
-    Selecting a game opens its details; the OPEN button runs its stored source.
-    Script execution depends on the environment providing loadstring.
+    Install this as a LocalScript in your own Roblox experience.
+    Add trusted ModuleScripts to ReplicatedStorage.NEXUSModules.
+    The OPEN button requires the selected game's configured ModuleScript.
+    This version uses only Roblox-supported LocalScript and ModuleScript APIs.
 ]]
 
 --==============================================================
@@ -39,8 +40,8 @@
 
 local CONFIG = {
     Name = "NEXUS",
-    Version = "3.0.1",
-    AccessKey = "retardedfatfuckingnigger",
+    Version = "3.1.0",
+    AccessKey = "CHANGE-THIS-KEY",
 
     WindowWidth = 1050,
     WindowHeight = 650,
@@ -66,9 +67,9 @@ local GAME_DATABASE = {
         Version = "1.0",
         Status = "Available",
         Featured = true,
-        Source = [[
-loadstring(game:HttpGet("https://scriptblox.com/raw/Greenville-RP-(AUDI-+-SHELBY-RELATED-+-RACES!)-Spark-Autofarm-231713"))()
-]]
+        ModuleName = "Greenville",
+        Source = [[Module: ReplicatedStorage.NEXUSModules.Greenville
+Add a trusted ModuleScript with this name in your own experience.]]
     },
 
     {
@@ -79,9 +80,9 @@ loadstring(game:HttpGet("https://scriptblox.com/raw/Greenville-RP-(AUDI-+-SHELBY
         Version = "1.0",
         Status = "Available",
         Featured = false,
-        Source = [[
--- ADD YOUR BROOKHAVEN SCRIPT HERE
-]]
+        ModuleName = "Brookhaven",
+        Source = [[Module: ReplicatedStorage.NEXUSModules.Brookhaven
+Add a trusted ModuleScript with this name in your own experience.]]
     },
 
     {
@@ -92,9 +93,9 @@ loadstring(game:HttpGet("https://scriptblox.com/raw/Greenville-RP-(AUDI-+-SHELBY
         Version = "1.0",
         Status = "Available",
         Featured = false,
-        Source = [[
--- ADD YOUR BLOXBURG SCRIPT HERE
-]]
+        ModuleName = "Bloxburg",
+        Source = [[Module: ReplicatedStorage.NEXUSModules.Bloxburg
+Add a trusted ModuleScript with this name in your own experience.]]
     },
 
     {
@@ -105,9 +106,9 @@ loadstring(game:HttpGet("https://scriptblox.com/raw/Greenville-RP-(AUDI-+-SHELBY
         Version = "1.0",
         Status = "Available",
         Featured = false,
-        Source = [[
--- ADD YOUR DRIVING EMPIRE SCRIPT HERE
-]]
+        ModuleName = "DrivingEmpire",
+        Source = [[Module: ReplicatedStorage.NEXUSModules.DrivingEmpire
+Add a trusted ModuleScript with this name in your own experience.]]
     },
 
     {
@@ -118,9 +119,9 @@ loadstring(game:HttpGet("https://scriptblox.com/raw/Greenville-RP-(AUDI-+-SHELBY
         Version = "1.0",
         Status = "Available",
         Featured = false,
-        Source = [[
--- ADD YOUR EMERGENCY RESPONSE SCRIPT HERE
-]]
+        ModuleName = "EmergencyResponse",
+        Source = [[Module: ReplicatedStorage.NEXUSModules.EmergencyResponse
+Add a trusted ModuleScript with this name in your own experience.]]
     }
 }
 
@@ -132,6 +133,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
@@ -929,7 +931,7 @@ local DetailFavourite = Button(
 
 local SourceTitle = Label(
     DetailPage,
-    "SCRIPT SOURCE",
+    "SCRIPT MODULE",
     UDim2.new(1, -20, 0, 25),
     UDim2.fromOffset(10, 260),
     10,
@@ -965,7 +967,7 @@ local SourceOpen = Button(
 
 local SourceNotice = Label(
     DetailPage,
-    "Run the selected game's configured script.",
+    "Loads a trusted ModuleScript from your own experience.",
     UDim2.new(1, -170, 0, 35),
     UDim2.fromOffset(165, 495),
     9,
@@ -989,7 +991,7 @@ local function OpenGame(gameData)
     DetailCategory.Text = string.upper(gameData.Category)
     DetailDescription.Text = gameData.Description
     DetailStatus.Text = "STATUS: " .. gameData.Status
-    SourceViewer.Text = gameData.Source
+    SourceViewer.Text = gameData.Source or ("Module: " .. tostring(gameData.ModuleName or "Not configured"))
 
     DetailFavourite.Text = IsFavourite(gameData.Name)
         and "★  REMOVE FAVOURITE"
@@ -1028,37 +1030,53 @@ SourceOpen.MouseButton1Click:Connect(function()
         return
     end
 
-    local source = gameData.Source
-    if type(source) ~= "string" or source:match("^%s*$") then
-        Notify("Missing script", "This game has no script configured.", "Error")
+    local moduleName = gameData.ModuleName
+    if type(moduleName) ~= "string" or moduleName == "" then
+        Notify("Module not configured", "Add a ModuleName for this game.", "Error")
         return
     end
 
-    -- GAME_DATABASE.Source contains the complete script text.
-    -- Example: loadstring(game:HttpGet("https://example.com/script"))()
-    -- This requires an environment that provides loadstring and HttpGet.
-    if type(loadstring) ~= "function" then
-        Notify("Unsupported environment", "loadstring is not available here.", "Error")
+    local moduleFolder = ReplicatedStorage:FindFirstChild("NEXUSModules")
+    if not moduleFolder then
+        Notify(
+            "Modules folder missing",
+            "Create ReplicatedStorage.NEXUSModules in your own experience.",
+            "Error"
+        )
         return
     end
 
-    local compileOk, compiledScript = pcall(loadstring, source)
-    if not compileOk then
-        Notify("Compile error", tostring(compiledScript), "Error")
+    local moduleScript = moduleFolder:FindFirstChild(moduleName)
+    if not moduleScript or not moduleScript:IsA("ModuleScript") then
+        Notify(
+            "Module missing",
+            "Add a ModuleScript named " .. moduleName .. " to NEXUSModules.",
+            "Error"
+        )
         return
     end
 
-    if type(compiledScript) ~= "function" then
-        Notify("Compile error", "The source did not compile into a function.", "Error")
+    local requireOk, moduleResult = pcall(require, moduleScript)
+    if not requireOk then
+        Notify("Module error", tostring(moduleResult), "Error")
         return
     end
 
-    local runOk, runError = pcall(compiledScript)
-    if runOk then
-        Notify("Script opened", gameData.Name .. " script started.", "Success")
-    else
-        Notify("Script error", tostring(runError), "Error")
+    if type(moduleResult) == "function" then
+        local runOk, runError = pcall(moduleResult)
+        if not runOk then
+            Notify("Module error", tostring(runError), "Error")
+            return
+        end
+    elseif type(moduleResult) == "table" and type(moduleResult.Start) == "function" then
+        local runOk, runError = pcall(moduleResult.Start)
+        if not runOk then
+            Notify("Module error", tostring(runError), "Error")
+            return
+        end
     end
+
+    Notify("Module opened", gameData.Name .. " module loaded.", "Success")
 end)
 
 --==============================================================
